@@ -8,8 +8,10 @@ authors:
     email: chadbarb@gmail.com
     affiliation: Independent Researcher
 version: "1.0.0"
+doi: "10.5281/zenodo.25558609"
 date-released: "2026-12-23"
 license: MIT
+url: "https://doi.org/10.5281/zenodo.25558609"
 repository-code: "https://github.com/chadlyb/poly-lut6-resynth"
 abstract: >-
   Open technical note and reproducible artifact release presenting a strictly

@@ -1,7 +1,10 @@
 # Polynomial-Time Multi-Output `LUT-6` Resynthesis via Care-Set Projection and Spectral Divisor Ranking
 #### *Open Technical Note & Reproducible Artifact Release (Unrefereed)*
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25558609.svg)](https://doi.org/10.5281/zenodo.25558609)
+
 **Author:** Chad Barb (Independent Researcher · `chadbarb@gmail.com`)  
+**Zenodo DOI:** [`10.5281/zenodo.25558609`](https://doi.org/10.5281/zenodo.25558609)  
 **Technical Note PDF:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))
 
 > **Scope, Attribution & AI Collaboration Disclosure:**  

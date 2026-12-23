@@ -6,6 +6,7 @@
 
 ## Summary
 - **Author:** Chad Barb (`chadbarb@gmail.com`), Independent Researcher
+- **Technical Note & Open-Source Code:** [`https://github.com/chadlyb/poly-lut6-resynth`](https://github.com/chadlyb/poly-lut6-resynth) · **Zenodo DOI:** [`10.5281/zenodo.25558609`](https://doi.org/10.5281/zenodo.25558609)
 - **AI Contribution Disclosure:** Guided and curated by the author, with polynomial-time algebraic resynthesis kernels, $O(N_{\text{LUT}})$ streaming $2^{n_{\text{PI}}}$ engines, formal equivalence verification, and accompanying technical note developed primarily by **Gemini Carbon** (Google DeepMind, via Antigravity). Shared openly in hopes the netlists and methods prove useful to the community.
 - **Compute & Cost:** `~180` CPU core-hours total across the entire multi-track exploration, $2^{24}/2^{32}$ streaming, and formal equivalence campaign on **an Apple M5 Max** (CPU-only, zero GPU), and **approximately \$24 in total AI model inference cost**.
 - **Scope:** **14 `#1` `LUT-6` netlists** (`6` **size-table** entries strictly lowering primary `LUT-6` count in `best_results/size/*_size_2027.blif`, and `8` **depth-table** entries matching the minimum known logic depth and winning the `LUT-6` area tie-breaker in `best_results/depth/*_depth_2027.blif`), audited against both the published August 2026 `master` table (`82d8cc6`) and all `112` open pull requests (`PR #35–#151`, audited December 23, 2026 UTC):
@@ -41,7 +42,7 @@ Starting from the credited open-PR netlists, we apply a polynomial/linear-in-net
 3. **Bounded-$K$ ($K \le 18$) Multi-Output Convex Box Rip-Up Resynthesis & Monotonicity-Filtered Exact $2^{32}$ Streaming `SDC`:** Carves convex multi-output boxes, erases internal LUTs, and resynthesizes top-down via joint chromatic quotient cascades—using `65k`-vector monotonicity pruning + a single multi-threaded $O(N_{\text{LUT}})$ $2^{32}$ forward streaming pass to extract 100%-exact `SDC` masks on `log2` size (`3,823 -> 3,818 -> 3,817`) and `1M`-vector `SDC`-Box Micro-CEGAR on `square` size (`1,794 -> 1,790`).
 
 - **Method name (for the participants table):** `Polynomial-time chromatic quotient & streaming multi-box LUT-6 resynthesis`
-- **Method description (for the participants table):** `Upper-triangular 64-vertex chromatic contraction, bit-parallel differential resubstitution, and O(N) streaming 2^n SDC/ODC multi-output box rip-up; code and technical note at https://github.com/chadlyb/poly-lut6-resynth`
+- **Method description (for the participants table):** `Upper-triangular 64-vertex chromatic contraction, bit-parallel differential resubstitution, and O(N) streaming 2^n SDC/ODC multi-output box rip-up; code and technical note at https://github.com/chadlyb/poly-lut6-resynth (DOI: 10.5281/zenodo.25558609)`
 
 ## Credit & Provenance
 Almost all of the architectural and low-depth topological design of these circuits belongs to the upstream open-PR authors:
