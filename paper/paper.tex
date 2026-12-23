@@ -39,7 +39,7 @@ Care-Set Projection and Spectral Divisor Ranking}\\[0.55em]
 \fcolorbox{black!35}{black!4}{%
   \parbox{0.95\textwidth}{\small
   \textbf{Scope, Attribution \& AI Collaboration Disclosure.}
-  This manuscript is shared as an informal, unrefereed \emph{technical note} and reproducible artifact report---not as a formal peer-reviewed paper---published in the hope that its algebraic framework, polynomial-time resynthesis kernels, ablation findings, and verified benchmark netlists prove useful to logic-synthesis researchers and EDA practitioners. Following transparent open-science accountability norms, \textbf{Chad Barb} is the responsible human author who conceived the motivating research hypothesis (asking whether OpenAI's late-2026 \emph{Arithmetic Tensor Geometry} preprints~\cite{openai2026euclidean,openai2026atg}, whose continuous $\mathbb{R}^2$ terminal coordinates, convex-hull wire pricing, interior Steiner relays, and Two-Error tests intuitively resemble a circuit-layout and operation-bound framework, could augment hardware synthesis), provided the compute environment, and guided and curated the investigation---including auditing against the live open pull-request queue, enforcing strict linear/polynomial complexity in network size $O(N_{\text{LUT}})$, and framing black-box netlist optimization as multi-output algebraic $K$-LUT resynthesis. \textbf{Both the standalone \texttt{ATGL}/\texttt{atgc.py} prototype compiler and the bulk of the subsequent algebraic derivations, native C/Python resynthesis engines, formal equivalence verifications (\texttt{Bitwuzla}, \texttt{Yosys}, Stock Berkeley \texttt{ABC}), and manuscript drafting were performed by Gemini Carbon} (Google DeepMind, via Antigravity) under the author's guidance. Every mathematical claim and \texttt{.blif} netlist reported herein is machine-verified, and all code and netlists are released under the MIT License.}
+  This manuscript is shared as an informal, unrefereed \emph{technical note} and reproducible artifact report---not as a formal peer-reviewed paper---published in the hope that its algebraic framework, polynomial-time resynthesis kernels, ablation findings, and verified benchmark netlists prove useful to logic-synthesis researchers and EDA practitioners. Following transparent open-science accountability norms, \textbf{Chad Barb} is the responsible human author who conceived the motivating research hypothesis (asking whether OpenAI's late-2026 \emph{Arithmetic Tensor Geometry} preprints~\cite{openai2026euclidean,openai2026atg}, whose continuous $\mathbb{R}^2$ terminal coordinates, convex-hull wire pricing, interior Steiner relays, and Two-Error tests intuitively resemble a circuit-layout and operation-bound framework, could augment hardware synthesis), provided the compute environment, and guided and curated the investigation---including auditing against the live open pull-request queue, enforcing strict linear/polynomial complexity in network size $O(N_{\text{LUT}})$, and framing black-box netlist optimization as multi-output algebraic $K$-LUT resynthesis. \textbf{Both the standalone \texttt{ATGL}/\texttt{atgc.py} prototype compiler and the bulk of the subsequent algebraic derivations, native C/Python resynthesis engines, formal equivalence verifications (\texttt{Bitwuzla}~\cite{niemetz2023bitwuzla}, \texttt{Yosys}~\cite{wolf2013yosys}, Stock Berkeley \texttt{ABC}~\cite{brayton2010abc}), and manuscript drafting were performed by Gemini Carbon} (Google DeepMind, via Antigravity) under the author's guidance. Every mathematical claim and \texttt{.blif} netlist reported herein is machine-verified, and all code and netlists are released under the MIT License.}
 }
 \end{center}
 \vspace{0.35em}
@@ -60,10 +60,10 @@ Executed CPU-only on \textbf{an Apple M5 Max} (zero GPU, ${\sim}180$~total CPU c
 
 A combinational circuit mapped to $K$-input lookup tables (\texttt{LUT-$K$}) transports Boolean information across a directed acyclic hypergraph $G = (V, E)$: LUT area is wasted whenever a subnetwork transmits $M$ physical wires across a cut whose joint conditional state count---restricted to the chip's satisfiability and observability care set ($\text{SDC} \cap \text{ODC}$)---can be encoded in fewer than $M$ intermediate signals. Historically, our investigation began by testing whether OpenAI's late-2026 preprints on Euclidean and \emph{Arithmetic Tensor Geometry (ATG)}~\cite{openai2026euclidean,openai2026atg}---which price multi-terminal tensor communication via continuous $\mathbb{R}^2$ envelopes and $p$-adic ``Two-Error'' congruence obstructions---could directly optimize arithmetic hardware via $2$-adic ring lifting. While $2$-adic carry lifting yielded genuine micro-kernel and AIG reductions (Section~\ref{sec:stage1}), single-stage bilinear border rank fundamentally loses to multi-level Boolean DAG reuse beyond small word widths. Translating two structural intuitions from that exploration---continuous wire coordinates to avoid quadratic divisor search, and joint multi-output intermediate factorization---directly into native Boolean care-set calculus produced the polynomial-time \texttt{LUT-6} resynthesis engines (Sections~\ref{sec:stage2}--\ref{sec:stage3}) responsible for all EPFL \texttt{LUT-6} leaderboard and million-gate results reported here.
 
-Classical logic resynthesis engines~\cite{mishchenko2006dag,amaru2018improvements,reichl2023qbf} struggle to exploit this multi-output structure across full chips because they conflate two distinct complexity axes:
+Classical logic resynthesis engines~\cite{mishchenko2006dag,mishchenko2011scalable,amaru2018improvements,lee2022simulation,reichl2023qbf,reichl2024eslim} struggle to exploit this multi-output structure across full chips because they conflate two distinct complexity axes:
 \begin{enumerate}
   \item \textbf{Cut / Input-Horizon Complexity ($2^K$ or $2^{n_{\text{PI}}}$):} Exhausting bounded cut width $K \le 18$ ($262{,}144$ minterms) or bounded primary inputs $n_{\text{PI}} \le 32$ ($4.29\times 10^9$ minterms, streamed in $64$-vector \texttt{uint64\_t} SIMD words) is \emph{completely independent of total LUT count $N_{\text{LUT}}$} and executes in milliseconds to minutes in bit-parallel C.
-  \item \textbf{Network-Size / Gate-Graph Complexity ($O(N_{\text{LUT}})$ vs.\ $\exp(N_{\text{sub}})$):} Exact SAT/QBF window resynthesizers (\texttt{mfs2}, \texttt{\&satlut}) encode $g$-gate replacement topologies and $2^{2^K}$ truth-table bits simultaneously into NP/QBF search, blowing up exponentially in subcircuit LUT count $g$ and timing out completely at million-LUT scale. Conversely, fast structural passes (\texttt{lutpack}, single-cone \texttt{rewrite}) stay linear in $N_{\text{LUT}}$ only by restricting to single-output cones---freezing on converged meshes where internal nodes satisfy $\operatorname{fanout}(u) \ge 2$ ($|\operatorname{MFFC}| = 1$ everywhere).
+  \item \textbf{Network-Size / Gate-Graph Complexity ($O(N_{\text{LUT}})$ vs.\ $\exp(N_{\text{sub}})$):} Exact SAT/QBF window resynthesizers (\texttt{mfs2}~\cite{mishchenko2011scalable}, \texttt{\&satlut}~\cite{schmitt2018satlut}, \texttt{eSLIM}~\cite{reichl2024eslim}) encode $g$-gate replacement topologies and $2^{2^K}$ truth-table bits simultaneously into NP/QBF search, blowing up exponentially in subcircuit LUT count $g$ and timing out completely at million-LUT scale. Conversely, fast structural passes (\texttt{lutpack}~\cite{mishchenko2008boolean}, single-cone \texttt{rewrite}~\cite{mishchenko2006dag}) stay linear in $N_{\text{LUT}}$ only by restricting to single-output cones---freezing on converged meshes where internal nodes satisfy $\operatorname{fanout}(u) \ge 2$ ($|\operatorname{MFFC}| = 1$ everywhere).
 \end{enumerate}
 
 Every resynthesis algorithm developed in this technical note scales \textbf{strictly linearly or low-degree polynomially in total network size $O(N_{\text{LUT}})$}. Tracing the mathematical progression from \texttt{ATGL}/\texttt{atgc.py}'s $2$-adic ring lifting (Section~\ref{sec:stage1}) to black-box \texttt{LUT-6} algebraic resynthesis (Section~\ref{sec:stage2}) and complete bounded-$(W,\chi)$ chromatic contraction, $O(N_{\text{LUT}})$ $2^{n_{\text{PI}}}$ streaming, and multi-output convex box rip-up resynthesis (Section~\ref{sec:stage3}), we show that black-box \texttt{.blif $\to$ .blif} algebraic resynthesis pushes past heavily SAT-polished benchmarks while running unmodified at $17$-million-LUT scale (Section~\ref{sec:experiments}).
@@ -75,7 +75,7 @@ To test whether ATG's asymptotic concepts~\cite{openai2026euclidean,openai2026at
 \begin{equation}\label{eq:two-error}
   Y \;=\; S\cdot T \;+\; p^q G \;+\; L, \qquad \|L\|_\infty \le \ell,
 \end{equation}
-into \texttt{QF\_BV} SMT (\texttt{Bitwuzla}) and ARM64 C search engines after applying two $<1\text{\,ms}$ static filters:
+into \texttt{QF\_BV} SMT (\texttt{Bitwuzla}~\cite{niemetz2023bitwuzla}) and ARM64 C search engines after applying two $<1\text{\,ms}$ static filters:
 \begin{itemize}
   \item \textbf{Smith Normal Form ($\Phi_p$) Cut Valuations:} Pruning topologies whose cut bond dimensions cannot support the target matricization's $p$-adic invariant factors.
   \item \textbf{Farkas--Syzygy Cut-Capacity Law ($D_{\text{cut}}^*(r, \gamma)$):} By Farkas' Lemma across an $r$-state cut with ternary encoding rays $U \in \{-1,0,+1\}^{r \times D}$ at signal-to-noise ratio $\gamma = |S|/\ell > 1$, dual decoders exist if and only if every non-zero syzygy $0 \neq c \in \ker(U^\top)$ satisfies $\|c\|_1 / \|c\|_\infty \ge 1 + \gamma$ (proving real overcompleteness $D > r \iff \gamma \le r$, e.g., $D = 6$ channels across a rank-$3$ Steiner star at $\gamma = 2$, while certifying $D = 7$ infeasible statically).
@@ -112,7 +112,7 @@ Let $S: \{0,1\}^4 \to \{0,1\}^4$ be any of the five cubic cryptographic S-boxes 
 }
 \end{table}
 
-Lowered via \texttt{Yosys+ABC} (Table~\ref{tab:sbox}), $2$-adic pre-decomposition beats behavioral \texttt{Yosys+ABC} on all five S-boxes (while hand-crafted multi-level $1$-bit circuits remain smaller via multi-stage bit reuse) and directly minimizes nonlinear round/bootstrap latency in $\mathbb{Z}/2^k\mathbb{Z}$ MPC (\texttt{SPD2k}) and FHE. For exact bilinear primitives, $2$-adic lifting reduces $3$-input carry from $3 \to 2$ products ($\mathbb{Z}/4\mathbb{Z}$), $\mathbb{F}_{2^3}$ multiplication from $6 \to 5$ products ($\mathbb{Z}/4\mathbb{Z}$), and \textbf{\texttt{AES} $\mathbb{F}_{2^4}$ multiplication from $9 \to 7$ \texttt{INT4} ($\mathbb{Z}/16\mathbb{Z}$) products ($-22.2\%$)}, sustaining $2.58\times 10^9$ multiplications/s/core in ARM64 NEON; for approximate $\langle 2,2,2 \rangle$~\cite{landsberg2012tensors,karppa2019broken}, Two-Error ternary synthesis establishes exact minimax entrywise thresholds $\ell_\infty^* = 1/3$ at $m=4$ ($\le 1/4$ \texttt{UNSAT}) and $\ell_\infty^* = 1/4$ via a zero-gate \texttt{>> 2} shift at $m=5$ ($\le 1/5$ \texttt{UNSAT}).
+Lowered via \texttt{Yosys+ABC}~\cite{wolf2013yosys,brayton2010abc} (Table~\ref{tab:sbox}), $2$-adic pre-decomposition beats behavioral \texttt{Yosys+ABC} on all five S-boxes (while hand-crafted multi-level $1$-bit circuits remain smaller via multi-stage bit reuse) and directly minimizes nonlinear round/bootstrap latency in $\mathbb{Z}/2^k\mathbb{Z}$ MPC (\texttt{SPDZ2k}~\cite{cramer2018spdz2k}) and FHE. For exact bilinear primitives, $2$-adic lifting reduces $3$-input carry from $3 \to 2$ products ($\mathbb{Z}/4\mathbb{Z}$), $\mathbb{F}_{2^3}$ multiplication from $6 \to 5$ products ($\mathbb{Z}/4\mathbb{Z}$), and \textbf{\texttt{AES} $\mathbb{F}_{2^4}$ multiplication from $9 \to 7$ \texttt{INT4} ($\mathbb{Z}/16\mathbb{Z}$) products ($-22.2\%$)}, sustaining $2.58\times 10^9$ multiplications/s/core in ARM64 NEON; for approximate $\langle 2,2,2 \rangle$~\cite{landsberg2012tensors,karppa2019broken}, Two-Error ternary synthesis establishes exact minimax entrywise thresholds $\ell_\infty^* = 1/3$ at $m=4$ ($\le 1/4$ \texttt{UNSAT}) and $\ell_\infty^* = 1/4$ via a zero-gate \texttt{>> 2} shift at $m=5$ ($\le 1/5$ \texttt{UNSAT}).
 
 \begin{table}[t]
 \centering
@@ -143,11 +143,11 @@ Across $13$ converged EPFL AIGs (Table~\ref{tab:aig-ablation}), querying pure $\
 
 \section{Stage II --- Black-Box \texttt{LUT-6} Resynthesis via Spectral Divisor Ranking and Bit-Parallel Resubstitution}\label{sec:stage2}
 
-On \texttt{LUT-6} FPGA architectures, \emph{any} $\le 6$-input Boolean function---including any bit of a $3\times 3 \bmod 8$ $2$-adic carry product---has unit LUT cost and unit delay~\cite{machado2018support}. Rather than shattering mapped \texttt{.blif} netlists back into $2$-input AIGs or applying tensor decompositions, we formulate black-box \texttt{.blif $\to$ .blif} optimization directly as \textbf{DAG-Aware Multi-Output Boolean $K$-LUT Resynthesis}: every path-convex subnetwork $(X, Y)$ defines a partial multi-output Boolean map $F_{Y \mid X} : \{0,1\}^{|X|} \to \{0,1,*\}^{|Y|}$, masked outside the full-chip care set $\mathcal{C}_{\text{SDC} \cap \text{ODC}}(Y)$. Stage~II deploys five $O(N_{\text{LUT}})$ native-C resynthesis operators:
+On \texttt{LUT-6} FPGA architectures, \emph{any} $\le 6$-input Boolean function---including any bit of a $3\times 3 \bmod 8$ $2$-adic carry product---has unit LUT cost and unit delay~\cite{machado2020support}. Rather than shattering mapped \texttt{.blif} netlists back into $2$-input AIGs or applying tensor decompositions, we formulate black-box \texttt{.blif $\to$ .blif} optimization directly as \textbf{DAG-Aware Multi-Output Boolean $K$-LUT Resynthesis}: every path-convex subnetwork $(X, Y)$ defines a partial multi-output Boolean map $F_{Y \mid X} : \{0,1\}^{|X|} \to \{0,1,*\}^{|Y|}$, masked outside the full-chip care set $\mathcal{C}_{\text{SDC} \cap \text{ODC}}(Y)$. Stage~II deploys five $O(N_{\text{LUT}})$ native-C resynthesis operators:
 
 \begin{enumerate}
-  \item \textbf{Spectral--Functional Wire Layout Embedding \& \texttt{ANF} Affine-\texttt{XOR} Deflation:} Power iteration on the normalized hypergraph Laplacian embeds every wire $v \in V$ in $O(|E|)$ time ($<20\text{\,ms}$) into continuous layout coordinates $\Phi(v) \in \mathbb{R}^4_{\text{topo}} \oplus \mathbb{R}^8_{\text{func}}$ (augmented with $2$nd-order pairwise \texttt{XOR}/parity correlation sketches) to rank non-local candidate divisors across unbounded DAG hop distance. Paired with an $18$-instruction bitwise butterfly M\"obius transform extracting exact algebraic normal form (\texttt{ANF}) degree-$1$ affine \texttt{XOR} legs $f_u(x) = c_u \oplus \bigoplus_{i \in L_u} x_i \oplus N_u(x)$ across every \texttt{uint64\_t} LUT table in $<5\text{\,ms}$, this pass cancels multi-LUT \texttt{XOR} parity chains across fanin cones (initiating the \texttt{square\_size} reduction chain from $1{,}794 \to 1{,}793 \to 1{,}790 / 97\text{L}$).
-  \item \textbf{Bit-Parallel Differential-Cover Multi-Divisor Resubstitution \& Feeder Elimination:} In $|\operatorname{MFFC}| = 1$ meshes ($b = 0$ helper budget), we extract $64$--$128$ care-conflict witness pairs $(t_{0,p}, t_{1,p})$ per residual anchor $B_r$ ($B_r(t_{0,p}) = B_r(t_{1,p}),\; y_r(t_{0,p}) \neq y_r(t_{1,p})$) and screen $0..4$ non-TFO divisor tuples in $1$ CPU cycle via $\bigvee_i \Delta_{B_r}(w_i) = \texttt{\~{}0ULL}$, followed by minimal Quine--McCluskey ISOP emission. Combined with exact $2^{24}$ $87$-level full-chip-\texttt{ODC} $3$-divisor feeder elimination, this unlocked all-time \texttt{\#1} records on \textbf{\texttt{sin\_size} ($571 \to 570 / 87\text{L}$)}, \textbf{\texttt{mem\_ctrl\_size} ($1{,}545 \to 1{,}544 / 22\text{L}$)}, \textbf{\texttt{hyp\_size} ($21{,}768 \to 21{,}750 / 8{,}257\text{L}$)}, and \textbf{\texttt{multiplier\_size} ($3{,}060 \to 3{,}055 / 122\text{L}$)}.
+  \item \textbf{Spectral--Functional Wire Layout Embedding \& \texttt{ANF} Affine-\texttt{XOR} Deflation:} Power iteration on the normalized hypergraph Laplacian~\cite{hagen1992spectral} embeds every wire $v \in V$ in $O(|E|)$ time ($<20\text{\,ms}$) into continuous layout coordinates $\Phi(v) \in \mathbb{R}^4_{\text{topo}} \oplus \mathbb{R}^8_{\text{func}}$ (augmented with $2$nd-order pairwise \texttt{XOR}/parity correlation sketches) to rank non-local candidate divisors across unbounded DAG hop distance. Paired with an $18$-instruction bitwise butterfly M\"obius transform extracting exact algebraic normal form (\texttt{ANF}) degree-$1$ affine \texttt{XOR} legs $f_u(x) = c_u \oplus \bigoplus_{i \in L_u} x_i \oplus N_u(x)$ across every \texttt{uint64\_t} LUT table in $<5\text{\,ms}$, this pass cancels multi-LUT \texttt{XOR} parity chains across fanin cones (initiating the \texttt{square\_size} reduction chain from $1{,}794 \to 1{,}793 \to 1{,}790 / 97\text{L}$).
+  \item \textbf{Bit-Parallel Differential-Cover Multi-Divisor Resubstitution \& Feeder Elimination:} Extending simulation-guided Boolean resubstitution~\cite{amaru2018improvements,lee2022simulation} to $|\operatorname{MFFC}| = 1$ \texttt{LUT-6} meshes ($b = 0$ helper budget), we extract $64$--$128$ care-conflict witness pairs $(t_{0,p}, t_{1,p})$ per residual anchor $B_r$ ($B_r(t_{0,p}) = B_r(t_{1,p}),\; y_r(t_{0,p}) \neq y_r(t_{1,p})$) and screen $0..4$ non-TFO divisor tuples in $1$ CPU cycle via $\bigvee_i \Delta_{B_r}(w_i) = \texttt{\~{}0ULL}$, followed by minimal Quine--McCluskey ISOP emission. Combined with exact $2^{24}$ $87$-level full-chip-\texttt{ODC} $3$-divisor feeder elimination, this unlocked all-time \texttt{\#1} records on \textbf{\texttt{sin\_size} ($571 \to 570 / 87\text{L}$)}, \textbf{\texttt{mem\_ctrl\_size} ($1{,}545 \to 1{,}544 / 22\text{L}$)}, \textbf{\texttt{hyp\_size} ($21{,}768 \to 21{,}750 / 8{,}257\text{L}$)}, and \textbf{\texttt{multiplier\_size} ($3{,}060 \to 3{,}055 / 122\text{L}$)}.
   \item \textbf{$+0$-LUT Lateral Fanout-Unpinning Tunneling (Strict Monotone Potential $\Phi_{\text{fo}}$):} Monotone $-1$-LUT passes stall whenever an $\operatorname{fo} = 2$ wire $u$ pins two cones. Substituting $u$'s pin at one consumer with existing $\operatorname{fo} \ge 2$ or PI divisors ($+0$ LUTs, slack-safe) reduces $\operatorname{fo}(u): 2 \to 1$ and \emph{strictly increases} $\Phi_{\text{fo}}(G) = \#\{w \in V : \operatorname{fo}(w) \le 1\}$, guaranteeing termination in $\le |V|$ steps with zero oscillation while unfreezing enlarged MFFCs.
   \item \textbf{Output-Coupled Sibling Cascades \& Polarity-Aware Care-Manifold $2 \to 1$ Merging:} Allows a resynthesized sibling output $y_{\pi(1)}$ to feed $y_{\pi(r)}$ directly as a zero-cost ($b=0$) encoder (\texttt{square\_depth} $2{,}940 \to 2{,}924 / 8\text{L}$, \texttt{multiplier\_depth} $4{,}721 \to 4{,}688 / 9\text{L}$), and merges arbitrary-fanout pairs $(u_1, u_2)$ with $|A_1 \cup A_2| \le 6$ whenever their full-chip \texttt{SDC}+\texttt{ODC} care sets $(q_{i,0}, q_{i,1})$ are conflict-free under direct or inverted polarity (unlocking all-time \texttt{\#1} records on \textbf{\texttt{adder\_depth} $432 \to 431 / 4\text{L}$} and \textbf{\texttt{mem\_ctrl\_depth} $1{,}605 \to 1{,}603 / 5\text{L}$}).
   \item \textbf{Global Cross-Cone Shared-Encoder Hashing ($2M \to M + 1$):} Canonicalizes rank-$2$ cuts across $|\operatorname{MFFC}| = 2$ micro-cones chip-wide to collide disjoint cones into shared encoders across \texttt{multiplier\_depth}, \texttt{div\_depth}, \texttt{hyp\_depth}, and the \texttt{MtM} suite.
@@ -156,7 +156,7 @@ On \texttt{LUT-6} FPGA architectures, \emph{any} $\le 6$-input Boolean function-
 \section{Stage III --- Complete Polynomial-Time Chromatic Resynthesis, $O(N_{\text{LUT}})$ Streaming $2^{n_{\text{PI}}}$, and Multi-Output Box Rip-Up}\label{sec:stage3}
 
 \subsection{Unified Master Upper-Triangular Chromatic Contraction}
-Every acyclic $(b + R)$-LUT replacement sub-DAG admits an upper-triangular adjacency ordering $(e_1, \dots, e_b, y_{\pi(1)}, \dots, y_{\pi(R)})$. Projecting chip care vectors onto the $2^{|A|} \le 64$ minterms of encoder support $A$ ($|A| \le 6$) while granting each output $y_{\pi(r)}$ its own residual support $B_{\pi(r)}$ ($|B_{\pi(r)}| \le 6 - b$, including free pins fed by earlier sibling outputs $y_{\pi(1..r-1)}$ or external layout divisors $z$) unifies Stage~II into a single pure-conflict chromatic criterion up to cut-width $W \le 32$ without $2^W$ truth tables:
+Extending classical Ashenhurst--Curtis and conflict-graph functional decomposition~\cite{ashenhurst1959,curtis1962,scholl2001functional,machado2020support}, every acyclic $(b + R)$-LUT replacement sub-DAG admits an upper-triangular adjacency ordering $(e_1, \dots, e_b, y_{\pi(1)}, \dots, y_{\pi(R)})$. Projecting chip care vectors onto the $2^{|A|} \le 64$ minterms of encoder support $A$ ($|A| \le 6$) while granting each output $y_{\pi(r)}$ its own residual support $B_{\pi(r)}$ ($|B_{\pi(r)}| \le 6 - b$, including free pins fed by earlier sibling outputs $y_{\pi(1..r-1)}$ or external layout divisors $z$) unifies Stage~II into a single pure-conflict chromatic criterion up to cut-width $W \le 32$ without $2^W$ truth tables:
 
 \begin{theorem}[Master Upper-Triangular Pure-Conflict Chromatic Contraction]\label{thm:master}
 An $N$-LUT subnetwork ($R$ escaping outputs, cut width $|X| \le W$) contracts to an upper-triangular $(b + R)$-\texttt{LUT-6} sub-DAG on encoder support $A$ ($|A| \le 6$) and heterogeneous residual supports $\{B_{\pi(r)}\}_{r=1}^R$ ($|B_{\pi(r)}| \le 6 - b$) over care manifold $\mathcal{C}$ if and only if the $64$-vertex pure-conflict graph
@@ -166,7 +166,7 @@ An $N$-LUT subnetwork ($R$ escaping outputs, cut width $|X| \le W$) contracts to
 satisfies $\chi(\mathcal{G}_A) \le 2^b$.
 \end{theorem}
 
-Solved in microseconds via $64$-bit bitmask DSATUR for \textbf{arbitrary helper budgets $b \in \{0..4\}$} (capturing $\chi \in \{3,4\}$ \texttt{Kill/Propagate/Generate} carry interfaces and $+1/-2$ disconnected diamond pairing) with $<3\,\mu\text{s}$ incremental chromatic Micro-CEGAR, Theorem~\ref{thm:master} drove \textbf{\texttt{div\_depth} ($16{,}141 \to 15{,}910 / 45\text{L}$, $-231$ LUTs)}, \textbf{\texttt{sqrt\_depth} ($30{,}400 \to 30{,}094 / 47\text{L}$, $-306$ LUTs)}, and \textbf{\texttt{hyp\_depth} ($63{,}467 \to 63{,}350 / 85\text{L}$, $-117$ LUTs)}.
+Solved in microseconds via $64$-bit bitmask DSATUR~\cite{brelaz1979dsatur} for \textbf{arbitrary helper budgets $b \in \{0..4\}$} (capturing $\chi \in \{3,4\}$ \texttt{Kill/Propagate/Generate} carry interfaces and $+1/-2$ disconnected diamond pairing) with $<3\,\mu\text{s}$ incremental chromatic Micro-CEGAR~\cite{lee2022simulation}, Theorem~\ref{thm:master} drove \textbf{\texttt{div\_depth} ($16{,}141 \to 15{,}910 / 45\text{L}$, $-231$ LUTs)}, \textbf{\texttt{sqrt\_depth} ($30{,}400 \to 30{,}094 / 47\text{L}$, $-306$ LUTs)}, and \textbf{\texttt{hyp\_depth} ($63{,}467 \to 63{,}350 / 85\text{L}$, $-117$ LUTs)}.
 
 \subsection{Lock-Free $O(N_{\text{LUT}})$ Streaming $2^{n_{\text{PI}}}$ Whole-Chip Engine ($n_{\text{PI}} \le 32$)}
 For circuits with $n_{\text{PI}} \le 32$ primary inputs (\texttt{sin} $n_{\text{PI}} = 24$, \texttt{log2} $n_{\text{PI}} = 32$), streaming all $2^{n_{\text{PI}}}$ inputs in $64$-vector \texttt{uint64\_t} chunks across lock-free POSIX worker threads uses $O(N_{\text{LUT}})$ memory and strictly linear $O(N_{\text{LUT}})$ time:
@@ -233,7 +233,7 @@ Table~\ref{tab:epfl-records} summarizes all $18$ resynthesized entries ($14$ out
 
 \begin{table}[t]
 \centering
-\caption{Post-\texttt{\&if -K 6} linear-time $O(N_{\text{LUT}})$ black-box resynthesis scalability across $0.67\text{M}$--$6.66\text{M}$-\texttt{LUT-6} networks on an Apple M5 Max compared against Stock \texttt{ABC lutpack -S 1} and \texttt{ABC SAT mfs2}.}
+\caption{Post-\texttt{\&if -K 6}~\cite{mishchenko2007priority} linear-time $O(N_{\text{LUT}})$ black-box resynthesis scalability across $0.67\text{M}$--$6.66\text{M}$-\texttt{LUT-6} networks on an Apple M5 Max compared against Stock \texttt{ABC lutpack -S 1}~\cite{mishchenko2008boolean} and \texttt{ABC SAT mfs2}~\cite{mishchenko2011scalable}.}
 \label{tab:mtm}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -261,19 +261,19 @@ Two limitations merit candid emphasis. First, on $1$-bit CMOS standard-cell S-bo
 \section*{Acknowledgments and Upstream Open-PR Credit}
 We acknowledge OpenAI's 2026 preprints on Euclidean and Arithmetic Tensor Geometry~\cite{openai2026euclidean,openai2026atg} as the theoretical spark behind \texttt{ATGL}/\texttt{atgc.py}. Our resynthesized netlists in Table~\ref{tab:epfl-records} build directly on open IWLS~2027 pull requests to \texttt{lsils/benchmarks}: we credit \textbf{\texttt{PR~\#63}} (W.-T.~Chen: \texttt{sin\_depth} $10\text{L}$), \textbf{\texttt{PR~\#122}} (\texttt{@jareth89-gif} / Anthony Flowers: \texttt{mem\_ctrl\_size}), \textbf{\texttt{PR~\#123}} (\texttt{@jareth89-gif}: \texttt{sin\_size}), \textbf{\texttt{PR~\#125}} (\texttt{@ChenYin31} / Astra~6.3: \texttt{sqrt\_depth} $47\text{L}$, \texttt{div\_depth}, \texttt{hyp\_depth} $85\text{L}$, \texttt{hyp\_size}, \texttt{multiplier\_depth}, \texttt{multiplier\_size}), \textbf{\texttt{PR~\#126}} \& \textbf{\texttt{PR~\#139}} (A.~Perebikovsky / Kvanta \& \texttt{@jareth89-gif}: \texttt{mem\_ctrl\_depth}), \textbf{\texttt{PR~\#127}} (\texttt{@jareth89-gif}: \texttt{log2\_size}), \textbf{\texttt{PR~\#130}} \& \textbf{\texttt{PR~\#136}} (\texttt{@cezar-trisca} / Partcl \& \texttt{@jareth89-gif}: \texttt{log2\_depth}), \textbf{\texttt{PR~\#132}} (\texttt{@cezar-trisca}: \texttt{square\_depth}), \textbf{\texttt{PR~\#134}} (\texttt{@jareth89-gif}: \texttt{adder\_depth}), \textbf{\texttt{PR~\#140} \& \textbf{\texttt{PR~\#147}}} (A.~Flowers; B.~Kim \& Y.~Wang: \texttt{sin\_depth} $8\text{L}$), \textbf{\texttt{PR~\#149} \& \textbf{\texttt{PR~\#150}}} (J.~Tripodo: \texttt{sqrt\_depth} $32\text{L}$, \texttt{hyp\_depth} $59\text{L}$), and \textbf{\texttt{PR~\#151}} (Z.~Hu: \texttt{square\_size}, \texttt{multiplier\_size}, \texttt{hyp\_size}), and also acknowledge concurrent open \textbf{\texttt{PR~\#42}} (K.~Alexander / Proving Ground EDA: \texttt{dec} $258/2\text{L}$), \textbf{\texttt{PR~\#46}} (\texttt{lmtlssss}: white-box \texttt{MtM} Fibonacci formula), and \textbf{\texttt{PR~\#148}} (A.~Perebikovsky / Kvanta: \texttt{max\_depth} $953/5\text{L}$).
 
-\begin{thebibliography}{11}
+\begin{thebibliography}{99}
 
 \bibitem{openai2026euclidean}
 OpenAI,
 ``Euclidean Geometry in the Asymptotic Spectrum of Tensors,''
-Research Preprint, Nov.\ 2026.
-Available: \url{https://github.com/openai/math}
+Research Preprint, Nov.~24, 2026.
+Available: \url{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}
 
 \bibitem{openai2026atg}
 OpenAI,
 ``Arithmetic Tensor Geometry,''
-Research Preprint, Dec.\ 2026.
-Available: \url{https://github.com/openai/math}
+Research Preprint, Dec.~11, 2026.
+Available: \url{https://github.com/openai/math/tree/main/preprints/Arithmetic-tensor-geometry-December-11-2026}
 
 \bibitem{amaru2015epfl}
 L.~Amar\`u, P.-E.~Gaillardon, and G.~De~Micheli,
@@ -281,25 +281,101 @@ L.~Amar\`u, P.-E.~Gaillardon, and G.~De~Micheli,
 in \emph{Proc.\ 24th Int.\ Workshop on Logic \& Synthesis (IWLS)}, 2015.
 Available: \url{https://github.com/lsils/benchmarks}
 
+\bibitem{brayton2010abc}
+R.~Brayton and A.~Mishchenko,
+``ABC: An Academic Industrial-Strength Verification Tool,''
+in \emph{Proc.\ 22nd Int.\ Conf.\ Computer Aided Verification (CAV)}, LNCS, vol.~6174, 2010, pp.~24--40.
+
 \bibitem{mishchenko2006dag}
 A.~Mishchenko, S.~Chatterjee, and R.~Brayton,
 ``DAG-Aware AIG Rewriting: A Fresh Look at Combinational Logic Synthesis,''
 in \emph{Proc.\ 43rd ACM/IEEE Design Automation Conf.\ (DAC)}, 2006, pp.~532--535.
 
+\bibitem{mishchenko2007priority}
+A.~Mishchenko, S.~Cho, S.~Chatterjee, and R.~Brayton,
+``Combinational and Sequential Mapping with Priority Cuts,''
+in \emph{Proc.\ IEEE/ACM Int.\ Conf.\ Computer-Aided Design (ICCAD)}, 2007, pp.~354--361.
+
+\bibitem{mishchenko2008boolean}
+A.~Mishchenko, R.~Brayton, and S.~Chatterjee,
+``Boolean Factoring and Decomposition of Logic Networks,''
+in \emph{Proc.\ IEEE/ACM Int.\ Conf.\ Computer-Aided Design (ICCAD)}, 2008, pp.~38--44.
+
+\bibitem{mishchenko2011scalable}
+A.~Mishchenko, R.~K.~Brayton, J.-H.~R.~Jiang, and S.~Jang,
+``Scalable Don't-Care-Based Logic Optimization and Resynthesis,''
+\emph{ACM Trans.\ Reconfigurable Technol.\ Syst.\ (TRETS)}, vol.~4, no.~4, art.~34, pp.~34:1--34:23, Dec.~2011.
+
+\bibitem{schmitt2018satlut}
+B.~Schmitt, A.~Mishchenko, and R.~Brayton,
+``SAT-Based Area Recovery in Structural Technology Mapping,''
+in \emph{Proc.\ 23rd Asia and South Pacific Design Automation Conf.\ (ASP-DAC)}, 2018, pp.~586--591.
+
 \bibitem{amaru2018improvements}
 L.~Amar\`u, M.~Soeken, P.~Vuillod, J.~Luo, A.~Mishchenko, J.~Olson, R.~Brayton, and G.~De~Micheli,
 ``Improvements to Boolean Resynthesis,''
-in \emph{Proc.\ Design, Automation \& Test in Europe (DATE)}, 2018, pp.~755--760.
+in \emph{Proc.\ Design, Automation \& Test in Europe Conf.\ \& Exhibition (DATE)}, 2018, pp.~755--760.
 
-\bibitem{machado2018support}
-L.~Machado and J.~Cortadella,
-``Support-Reducing Decomposition for FPGA Mapping,''
-\emph{IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.\ (TCAD)}, vol.~38, no.~1, pp.~21--33, 2019.
+\bibitem{lee2022simulation}
+S.-Y.~Lee, H.~Riener, A.~Mishchenko, R.~K.~Brayton, and G.~De~Micheli,
+``A Simulation-Guided Paradigm for Logic Synthesis and Verification,''
+\emph{IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.\ (TCAD)}, vol.~41, no.~8, pp.~2573--2586, Aug.~2022.
 
 \bibitem{reichl2023qbf}
 F.-X.~Reichl, F.~Slivovsky, and S.~Szeider,
 ``Circuit Minimization with QBF-Based Exact Synthesis,''
-in \emph{Proc.\ AAAI Conf.\ Artificial Intelligence}, 2023, pp.~4087--4094.
+in \emph{Proc.\ 37th AAAI Conf.\ Artificial Intelligence (AAAI)}, vol.~37, no.~4, 2023, pp.~4087--4094.
+
+\bibitem{reichl2024eslim}
+F.-X.~Reichl, F.~Slivovsky, and S.~Szeider,
+``eSLIM: Circuit Minimization with SAT Based Local Improvement,''
+in \emph{Proc.\ 27th Int.\ Conf.\ Theory and Applications of Satisfiability Testing (SAT)}, LIPIcs, vol.~305, 2024, pp.~23:1--23:14.
+
+\bibitem{ashenhurst1959}
+R.~L.~Ashenhurst,
+``The Decomposition of Switching Functions,''
+in \emph{Proc.\ Int.\ Symp.\ Theory of Switching} (1957), \emph{Annals of the Computation Laboratory of Harvard University}, vol.~29, Cambridge, MA: Harvard Univ.\ Press, 1959, pp.~74--116.
+
+\bibitem{curtis1962}
+H.~A.~Curtis,
+\emph{A New Approach to the Design of Switching Circuits}.
+Princeton, NJ: D.~Van~Nostrand, 1962.
+
+\bibitem{scholl2001functional}
+C.~Scholl,
+\emph{Functional Decomposition with Applications to FPGA Synthesis}.
+Boston, MA: Kluwer Academic Publishers, 2001.
+
+\bibitem{machado2020support}
+L.~Machado and J.~Cortadella,
+``Support-Reducing Decomposition for FPGA Mapping,''
+\emph{IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.\ (TCAD)}, vol.~39, no.~1, pp.~213--224, Jan.~2020.
+
+\bibitem{brelaz1979dsatur}
+D.~Br\'elaz,
+``New Methods to Color the Vertices of a Graph,''
+\emph{Commun.\ ACM}, vol.~22, no.~4, pp.~251--256, Apr.~1979.
+
+\bibitem{hagen1992spectral}
+L.~Hagen and A.~B.~Kahng,
+``New Spectral Methods for Ratio Cut Partitioning and Clustering,''
+\emph{IEEE Trans.\ Comput.-Aided Design Integr.\ Circuits Syst.\ (TCAD)}, vol.~11, no.~9, pp.~1074--1085, Sep.~1992.
+
+\bibitem{niemetz2023bitwuzla}
+A.~Niemetz and M.~Preiner,
+``Bitwuzla,''
+in \emph{Proc.\ 35th Int.\ Conf.\ Computer Aided Verification (CAV)}, LNCS, vol.~13965, 2023, pp.~3--17.
+
+\bibitem{wolf2013yosys}
+C.~Wolf and J.~Glaser,
+``Yosys -- A Free Verilog Synthesis Suite,''
+in \emph{Proc.\ 21st Austrochip Workshop on Microelectronics (Austrochip)}, 2013, pp.~47--52.
+Available: \url{https://yosyshq.net/yosys/}
+
+\bibitem{cramer2018spdz2k}
+R.~Cramer, I.~Damg\aa rd, D.~Escudero, P.~Scholl, and C.~Xing,
+``$\text{SPDZ}_{2^k}$: Efficient MPC $\bmod\ 2^k$ for Dishonest Majority,''
+in \emph{Advances in Cryptology -- CRYPTO 2018}, LNCS, vol.~10992, 2018, pp.~769--798.
 
 \bibitem{landsberg2012tensors}
 J.~M.~Landsberg,
@@ -309,7 +385,7 @@ Providence, RI: American Mathematical Society, 2012.
 \bibitem{karppa2019broken}
 M.~Karppa and P.~Kaski,
 ``Probabilistic Tensors and Opportunistic Boolean Matrix Multiplication,''
-in \emph{Proc.\ ACM-SIAM Symp.\ Discrete Algorithms (SODA)}, 2019, pp.~496--515.
+in \emph{Proc.\ 2019 Annual ACM-SIAM Symp.\ Discrete Algorithms (SODA)}, 2019, pp.~496--515.
 
 \end{thebibliography}
 
