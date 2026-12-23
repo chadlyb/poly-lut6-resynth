@@ -1,14 +1,14 @@
 # Pull Request Description for `lsils/benchmarks` (IWLS 2027 `LUT-6` `Size` & `Depth` Tables)
 
-> **Title:** `Submit 14 #1 LUT-6 entries (6 size, 8 depth): div/D 15910/45, sqrt/D 153428/32, log2/D 10724/16, mult/D 4688/9, sq/D 2924/8, sin/D 557977/8, mem_ctrl/D 1603/5, adder/D 431/4, log2/S 3817/216, sq/S 1790/97, mult/S 3055/122, hyp/S 21750/8257, sin/S 570/87, mem_ctrl/S 1544/22`
+> **Title:** `Submit 14 improved LUT-6 entries for EPFL 2027 (6 size, 8 depth)`
 
 ---
 
 ## Summary
 - **Author:** Chad Barb (`chadbarb@gmail.com`), Independent Researcher
 - **Technical Note & Open-Source Code:** [`https://github.com/chadlyb/poly-lut6-resynth`](https://github.com/chadlyb/poly-lut6-resynth) · **Zenodo DOI:** [`10.5281/zenodo.25558609`](https://doi.org/10.5281/zenodo.25558609)
-- **AI Contribution Disclosure:** Guided and curated by the author, with polynomial-time algebraic resynthesis kernels, $O(N_{\text{LUT}})$ streaming $2^{n_{\text{PI}}}$ engines, formal equivalence verification, and accompanying technical note developed primarily by **Gemini Carbon** (Google DeepMind, via Antigravity). Shared openly in hopes the netlists and methods prove useful to the community.
-- **Compute & Cost:** `~180` CPU core-hours total across the entire multi-track exploration, $2^{24}/2^{32}$ streaming, and formal equivalence campaign on **an Apple M5 Max** (CPU-only, zero GPU), and **approximately `$24` in total AI model inference cost**.
+- **AI Contribution Disclosure:** Guided and curated by the author, with polynomial-time resynthesis kernels, `O(N_LUT)` streaming `2^n` engines, formal equivalence verification, and accompanying technical note developed primarily by **Gemini Carbon** (Google DeepMind, via Antigravity). Shared openly in hopes the netlists and methods prove useful to the community.
+- **Compute & Cost:** `~180` CPU core-hours total across the entire multi-track exploration, `2^24`/`2^32` streaming, and formal equivalence campaign on **an Apple M5 Max** (CPU-only, zero GPU), and **approximately `$24` in total AI model inference cost**.
 - **Scope:** **14 `#1` `LUT-6` netlists** (`6` **size-table** entries strictly lowering primary `LUT-6` count in `best_results/size/*_size_2027.blif`, and `8` **depth-table** entries matching the minimum known logic depth and winning the `LUT-6` area tie-breaker in `best_results/depth/*_depth_2027.blif`), audited against both the published August 2026 `master` table (`82d8cc6`) and all `112` open pull requests (`PR #35–#151`, audited December 23, 2026 UTC):
 
 ### Size Table (`6` Entries — Primary `LUT-6` Metric)
@@ -36,10 +36,10 @@
 | `adder` | `339 / 5` | `432 / 4` (`PR #134`) | **`431 / 4`** | **`-1` LUT-6** (same `4L` min depth) |
 
 ## Method
-Starting from the credited open-PR netlists, we apply a polynomial/linear-in-network-size ($O(N_{\text{LUT}})$) algebraic `LUT-6` resynthesis framework:
-1. **Master Upper-Triangular 64-Vertex Pure-Conflict Chromatic Contraction ($\chi \le 2^b, W \le 32$):** Projects chip `SDC + ODC` care vectors onto 64-vertex pure-conflict graphs solved via bitmask DSATUR for helper budgets $b \in \{0..4\}$, heterogeneous per-output residual supports, sibling output-as-encoder cascades, 18-instruction bitwise Möbius `ANF` affine-`XOR` deflation, and polarity-aware care-manifold `2 -> 1` merging.
-2. **Bit-Parallel Differential Multi-Divisor Resubstitution & `+0`-LUT Lateral Fanout Unpinning:** Screens `0..4`-divisor tuples in 1 CPU cycle over care-conflict witness pairs (including exhaustive $2^{24}$ `87`-level full-chip-`ODC` feeder elimination on `sin` size) and escapes `|MFFC| == 1` plateaus via monotone-potential `fo: 2 -> 1` unpinning.
-3. **Bounded-$K$ ($K \le 18$) Multi-Output Convex Box Rip-Up Resynthesis & Monotonicity-Filtered Exact $2^{32}$ Streaming `SDC`:** Carves convex multi-output boxes, erases internal LUTs, and resynthesizes top-down via joint chromatic quotient cascades—using `65k`-vector monotonicity pruning + a single multi-threaded $O(N_{\text{LUT}})$ $2^{32}$ forward streaming pass to extract 100%-exact `SDC` masks on `log2` size (`3,823 -> 3,818 -> 3,817`) and `1M`-vector `SDC`-Box Micro-CEGAR on `square` size (`1,794 -> 1,790`).
+Starting from the credited open-PR netlists, we apply a polynomial/linear-in-network-size (`O(N_LUT)`) multi-output `LUT-6` resynthesis framework:
+1. **Master Upper-Triangular 64-Vertex Pure-Conflict Chromatic Contraction (`chi <= 2^b`, `W <= 32`):** Projects chip `SDC + ODC` care vectors onto 64-vertex pure-conflict graphs solved via bitmask DSATUR for helper budgets `b in {0..4}`, heterogeneous per-output residual supports, sibling output-as-encoder cascades, 18-instruction bitwise Möbius `ANF` affine-`XOR` deflation, and polarity-aware care-set `2 -> 1` merging.
+2. **Bit-Parallel Differential Multi-Divisor Resubstitution & `+0`-LUT Lateral Fanout Unpinning:** Ranks candidate divisors globally via hypergraph-Laplacian spectral–functional coordinates, screens `0..4`-divisor tuples in 1 CPU cycle over care-conflict witness pairs (including exhaustive `2^24` `87`-level full-chip-`ODC` feeder elimination on `sin` size), and escapes `|MFFC| == 1` plateaus via monotone-potential `fo: 2 -> 1` unpinning.
+3. **Bounded-`K` (`K <= 18`) Multi-Output Convex Box Rip-Up Resynthesis & Monotonicity-Filtered Exact `2^32` Streaming `SDC`:** Carves convex multi-output boxes, erases internal LUTs, and resynthesizes top-down via joint chromatic quotient cascades—using `65k`-vector monotonicity pruning + a single multi-threaded `O(N_LUT)` `2^32` forward streaming pass to extract 100%-exact `SDC` masks on `log2` size (`3,823 -> 3,818 -> 3,817`) and `1M`-vector `SDC`-Box Micro-CEGAR on `square` size (`1,794 -> 1,790`).
 
 - **Method name (for the participants table):** `Polynomial-time chromatic quotient & streaming multi-box LUT-6 resynthesis`
 - **Method description (for the participants table):** `Upper-triangular 64-vertex chromatic contraction, bit-parallel differential resubstitution, and O(N) streaming 2^n SDC/ODC multi-output box rip-up; code and technical note at https://github.com/chadlyb/poly-lut6-resynth (DOI: 10.5281/zenodo.25558609)`
@@ -60,8 +60,8 @@ Almost all of the architectural and low-depth topological design of these circui
 
 ## Verification
 All 14 files are pure combinational `.blif` netlists (`maxfi <= 6`, canonical PI/PO counts and positional port order) verified structurally with unmodified Stock Berkeley `ABC` (`abc -c "read_blif <file>; &get -m; &ps"`; note `div_depth_2027.blif` has `15,910` `.names` nodes in `print_stats` and `15,909` `K=6` LUTs under `&get -m; &ps` at `45` levels):
-- **13 / 14 entries** (`div/D`, `sqrt/D`, `log2/D`, `multiplier/D`, `square/D`, `mem_ctrl/D`, `adder/D`, `log2/S`, `square/S`, `multiplier/S`, `hyp/S`, `sin/S`, `mem_ctrl/S`) pass unmodified Stock Berkeley `ABC` combinational equivalence checking directly against their credited parent netlist (`abc -c "cec -n <parent_blif> <submitted_blif>"` -> `Networks are equivalent`; `sin/S` and `log2/S` were additionally verified across all $2^{24}$ and $2^{32}$ primary inputs).
-- **`sin` (`depth`, `557,977 / 8`):** Each multi-output box rewrite is bit-exact across all $2^K$ cut assignments, and the full 25-output netlist was verified exhaustively across **all $2^{24} = 16,777,216$ input patterns** (`419,430,400` output-bit comparisons, zero mismatches) against `PR #147`.
+- **13 / 14 entries** (`div/D`, `sqrt/D`, `log2/D`, `multiplier/D`, `square/D`, `mem_ctrl/D`, `adder/D`, `log2/S`, `square/S`, `multiplier/S`, `hyp/S`, `sin/S`, `mem_ctrl/S`) pass unmodified Stock Berkeley `ABC` combinational equivalence checking directly against their credited parent netlist (`abc -c "cec -n <parent_blif> <submitted_blif>"` -> `Networks are equivalent`; `sin/S` and `log2/S` were additionally verified across all `2^24` and `2^32` primary inputs).
+- **`sin` (`depth`, `557,977 / 8`):** Each multi-output box rewrite is bit-exact across all `2^K` cut assignments, and the full 25-output netlist was verified exhaustively across **all `2^24 = 16,777,216` input patterns** (`419,430,400` output-bit comparisons, zero mismatches) against `PR #147`.
 
 ## Files (`14` Added Netlists)
 - `best_results/size/hyp_size_2027.blif`
