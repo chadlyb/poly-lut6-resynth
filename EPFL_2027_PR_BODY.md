@@ -59,7 +59,7 @@ Almost all of the architectural and low-depth topological design of these circui
 - `adder` (`depth`): Built directly on **PR #134** (`@jareth89-gif`), refining **PR #125** and **PR #63** (`@WentseChen`).
 
 ## Verification
-All 14 files are pure combinational `.blif` netlists (`maxfi <= 6`, zero internal buffers/constants, canonical port names and order) verified structurally with unmodified Stock Berkeley `ABC` (`abc -c "read_blif <file>; &get -m; &ps"`):
+All 14 files are pure combinational `.blif` netlists (`maxfi <= 6`, canonical PI/PO counts and positional port order) verified structurally with unmodified Stock Berkeley `ABC` (`abc -c "read_blif <file>; &get -m; &ps"`; note `div_depth_2027.blif` has `15,910` `.names` nodes in `print_stats` and `15,909` `K=6` LUTs under `&get -m; &ps` at `45` levels):
 - **13 / 14 entries** (`div/D`, `sqrt/D`, `log2/D`, `multiplier/D`, `square/D`, `mem_ctrl/D`, `adder/D`, `log2/S`, `square/S`, `multiplier/S`, `hyp/S`, `sin/S`, `mem_ctrl/S`) pass unmodified Stock Berkeley `ABC` combinational equivalence checking directly against their credited parent netlist (`abc -c "cec -n <parent_blif> <submitted_blif>"` -> `Networks are equivalent`; `sin/S` and `log2/S` were additionally verified across all $2^{24}$ and $2^{32}$ primary inputs).
 - **`sin` (`depth`, `557,977 / 8`):** Each multi-output box rewrite is bit-exact across all $2^K$ cut assignments, and the full 25-output netlist was verified exhaustively across **all $2^{24} = 16,777,216$ input patterns** (`419,430,400` output-bit comparisons, zero mismatches) against `PR #147`.
 
