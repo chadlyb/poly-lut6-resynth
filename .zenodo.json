@@ -1,0 +1,28 @@
+{
+  "title": "Polynomial-Time Multi-Output LUT-6 Resynthesis via Care-Set Projection and Spectral Divisor Ranking",
+  "upload_type": "publication",
+  "publication_type": "technicalnote",
+  "publication_date": "2026-12-23",
+  "creators": [
+    {
+      "name": "Barb, Chad",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "Open technical note and reproducible MIT-licensed artifact release presenting a strictly polynomial/linear-in-network-size (O(N_LUT)) framework for multi-output black-box LUT-6 resynthesis—alongside the exploratory 2-adic Arithmetic Tensor Geometry study (Stage I: ATGL/atgc.py, realizing cubic 4-bit cryptographic S-boxes in multiplicative depth 1 over Z/8Z, reducing AES GF(2^4) multiplication from 9 to 7 INT4 products, and analyzing why multi-level Boolean DAG reuse dominates single-stage 2-adic border rank at larger word widths). Stages II and III operate directly on mapped LUT-6 BLIF networks via O(|E|) hypergraph-Laplacian spectral-functional divisor ranking, 18-instruction Mobius ANF affine-XOR deflation, bit-parallel 0..4-divisor differential resubstitution, +0-LUT lateral fanout unpinning, polarity-aware care-set 2->1 merging, Master Upper-Triangular 64-Vertex Pure-Conflict Chromatic Contraction (helper budget b in {0..4}, W <= 32), lock-free multi-threaded O(N_LUT) streaming 2^{n_PI} whole-chip MFFC-ODC & complement-invariant hashing, and Bounded-K (K <= 18) Multi-Output Convex Box Rip-Up Resynthesis with monotonicity-filtered exact 2^{32} streaming SDC. Executed CPU-only on an Apple M5 Max (~180 total CPU core-hours; ~$24 total AI model inference cost, developed with Gemini Carbon under the author's guidance) and certified with Stock Berkeley ABC, the resynthesis engine sets 14 outright #1 records (6 primary-metric Size + 8 minimum-depth LUT-6 tie-breaker Depth) across all 112 open pull requests (PRs #35-#151) on the official EPFL lsils/benchmarks suite and eliminates -578,108 LUT-6s (-3.39%) across the 17.07M-LUT EPFL MtM suite.",
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "logic synthesis",
+    "FPGA technology mapping",
+    "LUT-6 resynthesis",
+    "multi-output Boolean resynthesis",
+    "observability don't-cares",
+    "satisfiability don't-cares",
+    "spectral hypergraph embedding",
+    "chromatic graph coloring",
+    "EPFL benchmarks",
+    "2-adic rings"
+  ],
+  "notes": "Guided and curated by Chad Barb; mathematical derivations, C/Python resynthesis engines, formal verification sweeps, and manuscript drafting primarily performed by Gemini Carbon (Google DeepMind, via Antigravity)."
+}

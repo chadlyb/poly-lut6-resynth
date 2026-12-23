@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these resynthesis tools, proofs, or circuit netlists, please cite this technical note."
+title: "Polynomial-Time Multi-Output LUT-6 Resynthesis via Care-Set Projection and Spectral Divisor Ranking"
+type: software
+authors:
+  - family-names: Barb
+    given-names: Chad
+    email: chadbarb@gmail.com
+    affiliation: Independent Researcher
+version: "1.0.0"
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/chadlyb/poly-lut6-resynth"
+abstract: >-
+  Open technical note and reproducible artifact release presenting a strictly
+  linear/polynomial-in-network-size (O(N_LUT)) multi-output LUT-6 resynthesis
+  framework combining hypergraph-Laplacian spectral divisor ranking, bit-parallel
+  differential resubstitution, 64-vertex upper-triangular pure-conflict chromatic
+  contraction, multi-threaded O(N_LUT) 2^{n_PI} streaming MFFC-ODC and multi-box
+  exact SDC extraction, and K <= 18 multi-output convex box rip-up resynthesis
+  (alongside an exploratory Stage I study on 2-adic Z/2^qZ carry lifting),
+  establishing 14 #1 records on the EPFL Combinational Benchmark Suite (audited
+  through PR #151) and -578,108 LUT-6 reductions across the 17.07M-LUT EPFL MtM
+  suite on an Apple M5 Max.
