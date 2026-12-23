@@ -8,7 +8,7 @@
 - **Author:** Chad Barb (`chadbarb@gmail.com`), Independent Researcher
 - **Technical Note & Open-Source Code:** [`https://github.com/chadlyb/poly-lut6-resynth`](https://github.com/chadlyb/poly-lut6-resynth) · **Zenodo DOI:** [`10.5281/zenodo.25558609`](https://doi.org/10.5281/zenodo.25558609)
 - **AI Contribution Disclosure:** Guided and curated by the author, with polynomial-time algebraic resynthesis kernels, $O(N_{\text{LUT}})$ streaming $2^{n_{\text{PI}}}$ engines, formal equivalence verification, and accompanying technical note developed primarily by **Gemini Carbon** (Google DeepMind, via Antigravity). Shared openly in hopes the netlists and methods prove useful to the community.
-- **Compute & Cost:** `~180` CPU core-hours total across the entire multi-track exploration, $2^{24}/2^{32}$ streaming, and formal equivalence campaign on **an Apple M5 Max** (CPU-only, zero GPU), and **approximately \$24 in total AI model inference cost**.
+- **Compute & Cost:** `~180` CPU core-hours total across the entire multi-track exploration, $2^{24}/2^{32}$ streaming, and formal equivalence campaign on **an Apple M5 Max** (CPU-only, zero GPU), and **approximately `$24` in total AI model inference cost**.
 - **Scope:** **14 `#1` `LUT-6` netlists** (`6` **size-table** entries strictly lowering primary `LUT-6` count in `best_results/size/*_size_2027.blif`, and `8` **depth-table** entries matching the minimum known logic depth and winning the `LUT-6` area tie-breaker in `best_results/depth/*_depth_2027.blif`), audited against both the published August 2026 `master` table (`82d8cc6`) and all `112` open pull requests (`PR #35–#151`, audited December 23, 2026 UTC):
 
 ### Size Table (`6` Entries — Primary `LUT-6` Metric)
@@ -62,3 +62,19 @@ Almost all of the architectural and low-depth topological design of these circui
 All 14 files are pure combinational `.blif` netlists (`maxfi <= 6`, zero internal buffers/constants, canonical port names and order) verified structurally with unmodified Stock Berkeley `ABC` (`abc -c "read_blif <file>; &get -m; &ps"`):
 - **13 / 14 entries** (`div/D`, `sqrt/D`, `log2/D`, `multiplier/D`, `square/D`, `mem_ctrl/D`, `adder/D`, `log2/S`, `square/S`, `multiplier/S`, `hyp/S`, `sin/S`, `mem_ctrl/S`) pass unmodified Stock Berkeley `ABC` combinational equivalence checking directly against their credited parent netlist (`abc -c "cec -n <parent_blif> <submitted_blif>"` -> `Networks are equivalent`; `sin/S` and `log2/S` were additionally verified across all $2^{24}$ and $2^{32}$ primary inputs).
 - **`sin` (`depth`, `557,977 / 8`):** Each multi-output box rewrite is bit-exact across all $2^K$ cut assignments, and the full 25-output netlist was verified exhaustively across **all $2^{24} = 16,777,216$ input patterns** (`419,430,400` output-bit comparisons, zero mismatches) against `PR #147`.
+
+## Files (`14` Added Netlists)
+- `best_results/size/hyp_size_2027.blif`
+- `best_results/size/log2_size_2027.blif`
+- `best_results/size/mem_ctrl_size_2027.blif`
+- `best_results/size/multiplier_size_2027.blif`
+- `best_results/size/sin_size_2027.blif`
+- `best_results/size/square_size_2027.blif`
+- `best_results/depth/adder_depth_2027.blif`
+- `best_results/depth/div_depth_2027.blif`
+- `best_results/depth/log2_depth_2027.blif`
+- `best_results/depth/mem_ctrl_depth_2027.blif`
+- `best_results/depth/multiplier_depth_2027.blif`
+- `best_results/depth/sin_depth_2027.blif`
+- `best_results/depth/sqrt_depth_2027.blif`
+- `best_results/depth/square_depth_2027.blif`
